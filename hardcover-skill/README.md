@@ -62,8 +62,10 @@ Clone this repo into your skills directory or copy the folder into:
 ## Repository layout
 
 ```text
-hardcover-bookshelf/
+.
 ├── SKILL.md
+├── README.md
+├── LICENSE
 ├── package.json
 ├── tsconfig.json
 ├── bin/
@@ -139,13 +141,7 @@ To package the skill:
 python3 /home/linuxbrew/.linuxbrew/lib/node_modules/openclaw/skills/skill-creator/scripts/package_skill.py . ./dist
 ```
 
-That will produce:
-
-```text
-dist/hardcover-skill.skill
-```
-
-(If you want the packaged file name to be `hardcover-bookshelf.skill`, package from a folder with that exact name.)
+That will produce a `.skill` artifact in `dist/`.
 
 ## License
 
