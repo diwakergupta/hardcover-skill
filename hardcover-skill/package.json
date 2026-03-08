@@ -1,0 +1,11 @@
+{
+  "name": "hardcover-bookshelf-skill",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "list": "bun run src/cli.ts list",
+    "start": "bun run src/cli.ts start",
+    "finish": "bun run src/cli.ts finish",
+    "count-last-year": "bun run src/cli.ts count-last-year"
+  }
+}
