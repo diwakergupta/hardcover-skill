@@ -1,27 +1,148 @@
-# Hi, I'm Diwaker 👋
+# Hardcover Bookshelf Skill
 
-I build internet projects, explore developer experience, and write about technology + life.
+Talk to your **Hardcover** bookshelf in natural language.
 
-## What I'm building
+This OpenClaw skill lets you do things like:
+- mark a book as started
+- mark a book as finished
+- see what’s on your **Want to Read** shelf
+- count how many books you read last year
 
-- **[What If?](https://whatif.diwaker.io)** — xkcd-style hypothetical questions with AI-powered answers
-- **[hub.stx.pub](https://hub.stx.pub)** — a Stacks blockchain explorer
-- **[tsatu.rocks](https://tsatu.rocks)** — fan site for *The Seen And The Unseen*
-- **[eie.diwaker.io](https://eie.diwaker.io)** — fan site for *Everything Is Everything*
+Under the hood, the skill uses the **Hardcover GraphQL API** and a small bundled TypeScript client so the logic is reusable, testable, and easier to extend.
 
-## Writing
+## What this skill supports
 
-I write about:
-- product + engineering craft
-- friction logs (real-world DX/UX)
-- leadership and career reflections
-- curious life questions
+Example prompts:
+- `what's on my reading list`
+- `i started reading the complete maus`
+- `i finished reading dune`
+- `how many books did i read last year`
 
-## Find me
+Current supported flows:
+- **Reading list** → maps to **Want to Read**
+- **Start reading** → marks a title as **Currently Reading**
+- **Finish reading** → marks a title as **Read**
+- **Yearly stats** → counts books finished last calendar year
 
-- Website: **[diwaker.io](https://diwaker.io)**
-- X/Twitter: **[@diwakergupta](https://x.com/diwakergupta)**
+## Required setup
 
----
+This skill requires:
 
-_Thanks for stopping by._
+- `HARDCOVER_TOKEN`
+
+### Token format
+
+Use the token exactly as shown on Hardcover’s API settings page, including the `Bearer ` prefix.
+
+Example:
+
+```bash
+export HARDCOVER_TOKEN='Bearer eyJ...'
+```
+
+Get it from:
+- <https://hardcover.app/account/api>
+
+If the token is missing or malformed, the client will fail fast with a helpful error.
+
+## Installation
+
+### From a packaged `.skill` file
+
+Install the packaged artifact with your normal OpenClaw skill install flow.
+
+### From source
+
+Clone this repo into your skills directory or copy the folder into:
+
+```bash
+~/.agents/skills/hardcover-bookshelf
+```
+
+## Repository layout
+
+```text
+.
+├── SKILL.md
+├── README.md
+├── LICENSE
+├── package.json
+├── tsconfig.json
+├── bin/
+│   ├── hardcover-list
+│   ├── hardcover-start
+│   ├── hardcover-finish
+│   └── hardcover-count-last-year
+├── src/
+│   ├── cli.ts
+│   ├── client.ts
+│   └── types.ts
+└── references/
+    ├── graphql-patterns.md
+    └── schema-quirks.md
+```
+
+## Wrapper commands
+
+The skill is designed to prefer wrapper commands over ad-hoc GraphQL.
+
+```bash
+bin/hardcover-list [--limit 20] [--json]
+bin/hardcover-start --title "The Complete Maus" [--json]
+bin/hardcover-finish --title "The Complete Maus" [--json]
+bin/hardcover-count-last-year [--json]
+```
+
+These wrappers call the local TypeScript client and keep auth, status handling, and schema quirks in one place.
+
+## Behavior notes
+
+### Reading list
+- Uses **Want to Read** (`status_id=1`)
+
+### Start reading
+- Checks currently-reading entries first
+- Falls back to Hardcover search
+- Avoids creating duplicates if the book is already marked as currently reading
+
+### Finish reading
+- Prefers an existing currently-reading entry for the book
+- Otherwise updates the most recent existing `user_book` entry
+- Uses `last_read_date` as the finish-date field
+
+### Count last year
+- Counts books with status **Read** (`status_id=3`)
+- Uses `last_read_date` in the previous calendar year
+
+## Caveats
+
+- Hardcover’s GraphQL schema has a few quirks; see `references/schema-quirks.md`.
+- `finish` is currently a **best-effort** implementation based on the live schema tested so far.
+- If Hardcover changes field names or exposes a better canonical finish-date field later, the client should be updated accordingly.
+
+## Development
+
+This repo includes a small self-contained TypeScript client, but keeps runtime simple.
+
+Useful commands:
+
+```bash
+bun run src/cli.ts list --limit 5
+bun run src/cli.ts start --title "The Complete Maus"
+bun run src/cli.ts finish --title "The Complete Maus"
+bun run src/cli.ts count-last-year
+```
+
+## Publishing
+
+To package the skill:
+
+```bash
+python3 /home/linuxbrew/.linuxbrew/lib/node_modules/openclaw/skills/skill-creator/scripts/package_skill.py . ./dist
+```
+
+That will produce a `.skill` artifact in `dist/`.
+
+## License
+
+MIT
