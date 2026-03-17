@@ -3,9 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "list": "bun run src/cli.ts list",
-    "start": "bun run src/cli.ts start",
-    "finish": "bun run src/cli.ts finish",
-    "count-last-year": "bun run src/cli.ts count-last-year"
+    "list": "npx tsx src/cli.ts list",
+    "start": "npx tsx src/cli.ts start",
+    "finish": "npx tsx src/cli.ts finish",
+    "count-last-year": "npx tsx src/cli.ts count-last-year",
+    "test": "vitest run --exclude 'src/**/*.integration.test.ts'",
+    "test:integration": "vitest run src/client.integration.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4",
+    "vitest": "^3"
   }
 }

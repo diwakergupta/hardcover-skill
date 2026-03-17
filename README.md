@@ -5,7 +5,7 @@ Talk to your **Hardcover** bookshelf in natural language.
 This OpenClaw skill lets you do things like:
 - mark a book as started
 - mark a book as finished
-- see what’s on your **Want to Read** shelf
+- see what's on your **Want to Read** shelf
 - count how many books you read last year
 
 Under the hood, the skill uses the **Hardcover GraphQL API** and a small bundled TypeScript client so the logic is reusable, testable, and easier to extend.
@@ -32,7 +32,7 @@ This skill requires:
 
 ### Token format
 
-Use the token exactly as shown on Hardcover’s API settings page, including the `Bearer ` prefix.
+Use the token exactly as shown on Hardcover's API settings page, including the `Bearer ` prefix.
 
 Example:
 
@@ -59,41 +59,41 @@ Clone this repo into your skills directory or copy the folder into:
 ~/.agents/skills/hardcover-bookshelf
 ```
 
+Then install dependencies:
+
+```bash
+npm install
+```
+
 ## Repository layout
 
 ```text
 .
 ├── SKILL.md
 ├── README.md
-├── LICENSE
+├── LICENSE.md
 ├── package.json
 ├── tsconfig.json
-├── bin/
-│   ├── hardcover-list
-│   ├── hardcover-start
-│   ├── hardcover-finish
-│   └── hardcover-count-last-year
 ├── src/
 │   ├── cli.ts
 │   ├── client.ts
+│   ├── client.test.ts
 │   └── types.ts
 └── references/
     ├── graphql-patterns.md
     └── schema-quirks.md
 ```
 
-## Wrapper commands
-
-The skill is designed to prefer wrapper commands over ad-hoc GraphQL.
+## Commands
 
 ```bash
-bin/hardcover-list [--limit 20] [--json]
-bin/hardcover-start --title "The Complete Maus" [--json]
-bin/hardcover-finish --title "The Complete Maus" [--json]
-bin/hardcover-count-last-year [--json]
+npx tsx src/cli.ts list [--limit 20] [--json]
+npx tsx src/cli.ts start --title "The Complete Maus" [--json]
+npx tsx src/cli.ts finish --title "The Complete Maus" [--json]
+npx tsx src/cli.ts count-last-year [--json]
 ```
 
-These wrappers call the local TypeScript client and keep auth, status handling, and schema quirks in one place.
+These commands call the local TypeScript client and keep auth, status handling, and schema quirks in one place.
 
 ## Behavior notes
 
@@ -116,33 +116,33 @@ These wrappers call the local TypeScript client and keep auth, status handling, 
 
 ## Caveats
 
-- Hardcover’s GraphQL schema has a few quirks; see `references/schema-quirks.md`.
+- Hardcover's GraphQL schema has a few quirks; see `references/schema-quirks.md`.
 - `finish` is currently a **best-effort** implementation based on the live schema tested so far.
 - If Hardcover changes field names or exposes a better canonical finish-date field later, the client should be updated accordingly.
 
 ## Development
 
-This repo includes a small self-contained TypeScript client, but keeps runtime simple.
-
-Useful commands:
+Install dependencies:
 
 ```bash
-bun run src/cli.ts list --limit 5
-bun run src/cli.ts start --title "The Complete Maus"
-bun run src/cli.ts finish --title "The Complete Maus"
-bun run src/cli.ts count-last-year
+npm install
 ```
 
-## Publishing
-
-To package the skill:
+Run commands:
 
 ```bash
-python3 /home/linuxbrew/.linuxbrew/lib/node_modules/openclaw/skills/skill-creator/scripts/package_skill.py . ./dist
+npx tsx src/cli.ts list --limit 5
+npx tsx src/cli.ts start --title "The Complete Maus"
+npx tsx src/cli.ts finish --title "The Complete Maus"
+npx tsx src/cli.ts count-last-year
 ```
 
-That will produce a `.skill` artifact in `dist/`.
+Run tests:
+
+```bash
+npm test
+```
 
 ## License
 
-MIT
+MIT-0

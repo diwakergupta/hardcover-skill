@@ -49,7 +49,7 @@ async function graphql<T>(query: string, variables?: Record<string, unknown>): P
   return payload.data as T;
 }
 
-function normalizeTitle(input: string): string {
+export function normalizeTitle(input: string): string {
   return input
     .toLowerCase()
     .replace(/["'’:;,.!?()[\]{}]/g, ' ')
@@ -57,7 +57,7 @@ function normalizeTitle(input: string): string {
     .trim();
 }
 
-function authorLabel(book: Book): string {
+export function authorLabel(book: Book): string {
   const authors = (book.cached_contributors ?? [])
     .map((c) => c.author?.name)
     .filter(Boolean)

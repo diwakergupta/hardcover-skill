@@ -1,4 +1,3 @@
-#!/usr/bin/env bun
 import { countReadLastYear, finishReading, formatBookLine, formatUserBookLine, getWantToRead, resolveBook, startReading } from './client';
 
 function usage(): never {
